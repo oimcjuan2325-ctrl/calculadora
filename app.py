@@ -1,56 +1,41 @@
 import streamlit as st
 
-# Configuración de la página
-st.set_page_config(page_title="Calculadora Matemática Total")
+st.set_page_config(page_title="Calculadora Total")
 st.title("Calculadora Matemática Total")
 
-# Definición de los símbolos obligatorios (incluyendo borrar y borrar todo)
-base = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "+", "-", "·", "÷", "=", "DEL", "AC"]
+# Unimos todos los símbolos en una única lista
+todos_los_simbolos = [
+    "7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "-", 
+    "0", ",", "=", "+", "DEL", "AC", "√", "^", "x²", "(", ")", 
+    "x", "y", "π", "θ", "sin", "cos", "tan", "P(A)", "n!", 
+    "∑", "mod", "det", "Aᵀ", "∫", "dx", "lim", "∞", "log", 
+    "ln", "Ω", "Δ", "$", "r", "i", "Re", "Im"
+]
 
-# Ramas basadas en Captura de pantalla 2026-07-06 142638.png
-ramas = {
-    "Aritmética": ["√", "^"],
-    "Álgebra": ["x²", "(", ")", "x", "y"],
-    "Geometría": ["π", "θ", "Area", "Vol"],
-    "Trigonometría": ["sin", "cos", "tan"],
-    "Probabilidad": ["P(A)", "n!"],
-    "Teoría de números": ["∑", "mod"],
-    "Álgebra lineal": ["det", "Aᵀ"],
-    "Cálculo": ["∫", "dx", "lim", "∞"],
-    "Matemáticas aplicadas": ["log", "ln"],
-    "Ingeniería": ["Ω", "Δ"],
-    "Matemática financiera": ["$", "r"],
-    "Análisis complejo": ["i", "Re", "Im"]
-}
-
-# Selector de rama
-rama_seleccionada = st.selectbox("Selecciona una rama matemática", list(ramas.keys()))
-
-# Estado de la pantalla
+# Inicializar estado
 if 'display' not in st.session_state:
     st.session_state.display = ""
 
-st.text_input("Pantalla", value=st.session_state.display, disabled=True)
+# Área de texto para escribir (puedes escribir manualmente aquí)
+st.session_state.display = st.text_input("Escribe tu cálculo aquí:", value=st.session_state.display)
 
-# Lógica de botones: Combinamos base + específicos de la rama
-todos_los_simbolos = base + ramas[rama_seleccionada]
-
-# Crear rejilla de botones
+# Botones organizados
 cols = st.columns(4)
 for i, simbolo in enumerate(todos_los_simbolos):
     with cols[i % 4]:
-        if st.button(simbolo, key=f"btn_{simbolo}_{i}"):
+        if st.button(simbolo, key=f"btn_{i}"):
             if simbolo == "AC":
                 st.session_state.display = ""
             elif simbolo == "DEL":
                 st.session_state.display = st.session_state.display[:-1]
             elif simbolo == "=":
+                # El resultado se calcula al pulsar '='
                 try:
-                    # Sustitución para cálculos reales
                     exp = st.session_state.display.replace("÷", "/").replace("×", "*").replace(",", ".")
-                    st.session_state.display = str(eval(exp))
+                    resultado = eval(exp)
+                    st.success(f"Resultado: {resultado}")
                 except:
-                    st.session_state.display = "Error"
+                    st.error("Error en la expresión")
             else:
                 st.session_state.display += simbolo
             st.rerun()
